@@ -13,9 +13,9 @@
   --ctp-crust: #181926;
   
   /* Text colors */
-  --ctp-text: #cad3f5;
-  --ctp-subtext0: #a5adcb;
-  --ctp-subtext1: #b8c0e0;
+  --ctp-text: #ffffff;
+  --ctp-subtext0: #ffffff;
+  --ctp-subtext1: #ffffff;
   
   /* Surface colors */
   --ctp-surface0: #363a4f;
@@ -115,7 +115,7 @@
 }
 
 .tab-icon-image {
-  filter: brightness(0.8) !important;
+  filter: brightness(1) !important;
 }
 
 /* Tab bar */
@@ -396,4 +396,47 @@ a:visited {
   #urlbar {
     font-size: 12px !important;
   }
+}
+:root {
+  --toolbarbutton-icon-fill: #ffffff !important;
+  --lwt-toolbarbutton-icon-fill: #ffffff !important;
+  --panel-icon-color: #ffffff !important;
+  --urlbar-icon-fill: #ffffff !important;
+  --page-icon-color: #ffffff !important;
+}
+
+.toolbarbutton-icon,
+.urlbar-icon,
+.urlbar-search-icon,
+#TabsToolbar .toolbarbutton-icon,
+#PersonalToolbar .toolbarbutton-icon,
+.unified-extensions-item-icon {
+  fill: #ffffff !important;
+  color: #ffffff !important;
+}
+:root {
+  --toolbar-color: #ffffff !important;
+  --lwt-text-color: #ffffff !important;
+  --panel-color: #ffffff !important;
+  --urlbar-box-text-color: #ffffff !important;
+  --urlbar-box-hover-text-color: #ffffff !important;
+}
+
+.tab-label,
+.toolbarbutton-text,
+.bookmark-item .toolbarbutton-text,
+#urlbar-input,
+.searchbar-textbox input,
+panelview .toolbarbutton-text,
+.menubar-text,
+menuitem label,
+menu label {
+  color: #ffffff !important;
+}
+.tab-close-button,
+.close-icon,
+.tab-throbber,
+.tab-icon-overlay {
+  fill: #ffffff !important;
+  color: #ffffff !important;
 }

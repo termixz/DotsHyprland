@@ -9,11 +9,11 @@
   --rm-bg3: #56526e;
   --rm-bg4: #6e6a86;
   
-  --rm-fg0: #e0def4;
-  --rm-fg1: #e0def4;
-  --rm-fg2: #908e9c;
-  --rm-fg3: #817c9c;
-  --rm-fg4: #56526e;
+  --rm-fg0: #ffffff;
+  --rm-fg1: #ffffff;
+  --rm-fg2: #ffffff;
+  --rm-fg3: #ffffff;
+  --rm-fg4: #ffffff;
   
   --rm-red: #eb6f92;
   --rm-green: #3e8fb0;
@@ -41,12 +41,12 @@
 @-moz-document url("about:home"), url("about:newtab") {
   body {
     background-color: #282639 !important;
-    color: #e0def4 !important;
+    color: #ffffff !important;
   }
 
   .search-wrapper, .top-sites, .section {
     background-color: #282639 !important;
-    color: #e0def4 !important;
+    color: #ffffff !important;
   }
 
   a {
@@ -213,4 +213,47 @@ input {
 
 #navigator-toolbox {
   border-bottom: none !important;
+}
+:root {
+  --toolbarbutton-icon-fill: #ffffff !important;
+  --lwt-toolbarbutton-icon-fill: #ffffff !important;
+  --panel-icon-color: #ffffff !important;
+  --urlbar-icon-fill: #ffffff !important;
+  --page-icon-color: #ffffff !important;
+}
+
+.toolbarbutton-icon,
+.urlbar-icon,
+.urlbar-search-icon,
+#TabsToolbar .toolbarbutton-icon,
+#PersonalToolbar .toolbarbutton-icon,
+.unified-extensions-item-icon {
+  fill: #ffffff !important;
+  color: #ffffff !important;
+}
+:root {
+  --toolbar-color: #ffffff !important;
+  --lwt-text-color: #ffffff !important;
+  --panel-color: #ffffff !important;
+  --urlbar-box-text-color: #ffffff !important;
+  --urlbar-box-hover-text-color: #ffffff !important;
+}
+
+.tab-label,
+.toolbarbutton-text,
+.bookmark-item .toolbarbutton-text,
+#urlbar-input,
+.searchbar-textbox input,
+panelview .toolbarbutton-text,
+.menubar-text,
+menuitem label,
+menu label {
+  color: #ffffff !important;
+}
+.tab-close-button,
+.close-icon,
+.tab-throbber,
+.tab-icon-overlay {
+  fill: #ffffff !important;
+  color: #ffffff !important;
 }

@@ -18,7 +18,9 @@ gsettings set org.gnome.desktop.interface cursor-size 24
 hyprctl setcursor phinger-cursors-gruvbox-material 24
 CURSOR_LUA="$HOME/.config/hypr/lua/Startup_Apps.lua"
 sed -E -i 's|hyprctl setcursor [A-Za-z0-9-]+ 24|hyprctl setcursor phinger-cursors-gruvbox-material 24|' "$CURSOR_LUA"
-mv $HOME/.config/gtk-3.0/gtk.css* $HOME/.config/gtk-3.0/gtk.css.disabled
+if [ -f "$HOME/.config/gtk-3.0/gtk.css" ]; then
+    mv "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-3.0/gtk.css.disabled"
+fi
 gsettings set org.gnome.desktop.interface gtk-theme "Gruvbox-Material-Dark"
 gsettings set org.gnome.desktop.interface icon-theme "Gruvbox-Material-Dark"
 
@@ -29,44 +31,61 @@ hyprctl reload 2>/dev/null || true
 
 WALL_DIR="$HOME/Pictures/wallpapers/Dynamic-Wallpapers/GruvBox/"
 CURRENTWALL="$HOME/Pictures/wallpapers/current"
-WALL=$(find "$WALL_DIR" -type f \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" \) | shuf -n 1)
-mkdir -p "$CURRENTWALL"
-rm -f "$CURRENTWALL"/*
-cp "$WALL" "$CURRENTWALL/"
-if command -v awww &> /dev/null; then
-    pgrep -x awww-daemon > /dev/null || awww-daemon &
-    sleep 0.5
-    awww img "$WALL" --transition-type any --transition-fps 60 --transition-duration 1
+WALL=$(find "$WALL_DIR" -type f \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" \) 2>/dev/null | shuf -n 1)
+if [ -n "$WALL" ]; then
+    mkdir -p "$CURRENTWALL"
+    find "$CURRENTWALL" -mindepth 1 -maxdepth 1 -delete
+    cp "$WALL" "$CURRENTWALL/"
+    if command -v awww &> /dev/null; then
+        pgrep -x awww-daemon > /dev/null || awww-daemon &
+        sleep 0.5
+        awww img "$WALL" --transition-type any --transition-fps 60 --transition-duration 1
+    fi
 fi
 
 HYPRLOCK_CONFIG="$HOME/.config/hypr/hyprlockthemes/GruvBox.conf"
 [ -f "$HYPRLOCK_CONFIG" ] && cp "$HYPRLOCK_CONFIG" "$HOME/.config/hypr/hyprlock.conf"
 
-sudo sed -i 's/ConfigFile=Themes\/.*/ConfigFile=Themes\/GruvBoxMaterial.conf/' /usr/share/sddm/themes/simple_sddm_2/metadata.desktop
-sudo sed -i 's/^Inherits=.*/Inherits=phinger-cursors-gruvbox-material/' /usr/share/icons/default/index.theme
-sudo cp "$HOME"/Pictures/wallpapers/current/* /usr/share/sddm/themes/simple_sddm_2/Backgrounds/default
+if [ -f /usr/share/sddm/themes/simple_sddm_2/metadata.desktop ]; then
+    sudo sed -i 's/ConfigFile=Themes\/.*/ConfigFile=Themes\/GruvBoxMaterial.conf/' /usr/share/sddm/themes/simple_sddm_2/metadata.desktop
+fi
+if [ -f /usr/share/icons/default/index.theme ]; then
+    sudo sed -i 's/^Inherits=.*/Inherits=phinger-cursors-gruvbox-material/' /usr/share/icons/default/index.theme
+fi
+CURRENT_WALL=$(find "$HOME/Pictures/wallpapers/current" -maxdepth 1 -type f -print -quit 2>/dev/null)
+if [ -n "$CURRENT_WALL" ]; then
+    sudo cp "$CURRENT_WALL" /usr/share/sddm/themes/simple_sddm_2/Backgrounds/default
+fi
 
 WALLALLDIREC="$HOME/Pictures/fastfetch/gruvbox"
 WALLFASTDIREC="$HOME/Pictures/fastfetch/curent"
 mkdir -p "$WALLFASTDIREC"
-WALLFAST=$(find "$WALLALLDIREC" -type f \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" \) | shuf -n 1)
-rm -f "$WALLFASTDIREC"/*
-cp "$WALLFAST" "$WALLFASTDIREC/"
+WALLFAST=$(find "$WALLALLDIREC" -type f \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" \) 2>/dev/null | shuf -n 1)
+if [ -n "$WALLFAST" ]; then
+    find "$WALLFASTDIREC" -mindepth 1 -maxdepth 1 -delete
+    cp "$WALLFAST" "$WALLFASTDIREC/"
+fi
 
-kitten themes --reload-in=all Gruvbox Material Dark Hard
+if command -v kitten > /dev/null 2>&1; then
+    kitten themes --reload-in=all Gruvbox Material Dark Hard
+fi
 
 OPENCODE_CLI="$HOME/.config/opencode/cli.json"
-if [ -f "$OPENCODE_CLI" ]; then
+if [ -f "$OPENCODE_CLI" ] && command -v jq > /dev/null 2>&1; then
     jq '.theme.name = "gruvbox" | .theme.mode = "dark"' "$OPENCODE_CLI" > "$OPENCODE_CLI.tmp" && mv "$OPENCODE_CLI.tmp" "$OPENCODE_CLI"
 else
     echo '{"$schema": "https://opencode.ai/v2/cli.json", "theme": {"name": "gruvbox", "mode": "dark"}}' > "$OPENCODE_CLI"
 fi
-python3 "$HOME/.config/opencode/bin/opencode-desktop-theme.py" gruvbox dark
+if [ -f "$HOME/.config/opencode/bin/opencode-desktop-theme.py" ]; then
+    python3 "$HOME/.config/opencode/bin/opencode-desktop-theme.py" gruvbox dark
+fi
 
 CAVA_CONFIG="$HOME/.config/cava/config"
-sed -i "s|^background *=.*|background = default|" "$CAVA_CONFIG"
-sed -i "s|^foreground *=.*|foreground = '$COLOR_HEX'|" "$CAVA_CONFIG"
-sed -i "s|^gradient *=.*|gradient = 0|" "$CAVA_CONFIG"
+if [ -f "$CAVA_CONFIG" ]; then
+    sed -i "s|^background *=.*|background = default|" "$CAVA_CONFIG"
+    sed -i "s|^foreground *=.*|foreground = '$COLOR_HEX'|" "$CAVA_CONFIG"
+    sed -i "s|^gradient *=.*|gradient = 0|" "$CAVA_CONFIG"
+fi
 
 PIPES="pipes.sh -c $COLOR_ANSI -f 60"
 sed -i "s|^alias pipes\.sh=.*|alias pipes.sh='$PIPES'|" "$HOME/.zshrc"
@@ -83,7 +102,7 @@ case "$COLOR_ANSI" in
     *) COLOR_NAME="white" ;;
 esac
 LAVAT="lavat -c $COLOR_NAME"
-if rg -q '^alias lavat=' "$HOME/.zshrc"; then
+if grep -q '^alias lavat=' "$HOME/.zshrc"; then
     sed -i "s|^alias lavat=.*|alias lavat='$LAVAT'|" "$HOME/.zshrc"
 else
     echo "alias lavat='$LAVAT'" >> "$HOME/.zshrc"
@@ -122,17 +141,23 @@ if [ -f "$VSCODE_SETTINGS" ]; then
 fi
 
 ROFI_CONFIG="$HOME/.config/rofi/style.rasi"
-sed -i 's|^@theme.*|@theme "~/.config/rofi/wallust/GruvBox.rasi"|' "$ROFI_CONFIG"
+if [ -f "$ROFI_CONFIG" ]; then
+    sed -i 's|^@theme.*|@theme "~/.config/rofi/wallust/GruvBox.rasi"|' "$ROFI_CONFIG"
+fi
 
 PROFILE_DIR=$(find "$HOME/.mozilla/firefox" -maxdepth 1 -type d -name "*.default-release" | head -n 1)
 if [ -d "$PROFILE_DIR" ]; then
     cp -f "$HOME/.config/firefox-themes/gruvbox/userChrome.css" "$PROFILE_DIR/chrome/"
     cp -f "$HOME/.config/firefox-themes/gruvbox/index.html" "$HOME/.config/firefox-custom-addons/index.html"
-    pkill -x firefox && nohup firefox &> /dev/null &
+    pkill -x firefox
+    nohup firefox &> /dev/null &
 fi
 
-pkill swaync
-cp "$HOME/.config/swaync/Themes/GruvBox.css" "$HOME/.config/swaync/style.css"
+pkill -x swaync
+SWAYNC_CSS="$HOME/.config/swaync/Themes/GruvBox.css"
+if [ -f "$SWAYNC_CSS" ]; then
+    cp "$SWAYNC_CSS" "$HOME/.config/swaync/style.css"
+fi
 swaync & disown
 
 spicetify config color_scheme gruvbox-material-dark-hard
@@ -144,10 +169,17 @@ else
     spicetify apply -n
 fi
 
-cp "$HOME/.config/millennium/colors/gruvbox-dark.css" "$HOME/.config/millennium/quick.css"
+MILLENNIUM_CSS="$HOME/.config/millennium/colors/gruvbox-dark.css"
+if [ -f "$MILLENNIUM_CSS" ]; then
+    cp "$MILLENNIUM_CSS" "$HOME/.config/millennium/quick.css"
+fi
 
-cp "$HOME/.config/waybar/style/GruvBox.css" "$HOME/.config/waybar/style.css"
-killall waybar && waybar & disown
+WAYBAR_CSS="$HOME/.config/waybar/style/GruvBox.css"
+if [ -f "$WAYBAR_CSS" ]; then
+    cp "$WAYBAR_CSS" "$HOME/.config/waybar/style.css"
+    killall -q waybar || true
+    waybar & disown
+fi
 
 CAVALIER_CONF="$HOME/.var/app/org.nickvision.cavalier/config/Nickvision Cavalier/config.json"
 if [ -f "$CAVALIER_CONF" ]; then
@@ -157,9 +189,13 @@ fi
 THEMEFOLDER="/usr/share/grub/themes/"
 THEME="tartarus"
 GRUBCONF="/etc/default/grub"
-if grep -q "^GRUB_THEME=" "$GRUBCONF"; then
-   sudo sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"${THEMEFOLDER}${THEME}/theme.txt\"|" "$GRUBCONF"
-else
-    echo "GRUB_THEME=\"${THEMEFOLDER}${THEME}/theme.txt\"" | sudo tee -a "$GRUBCONF" > /dev/null
+if [ -d "$THEMEFOLDER" ] && [ -f "$GRUBCONF" ] && [ -d "$THEMEFOLDER$THEME" ]; then
+    if grep -q "^GRUB_THEME=" "$GRUBCONF"; then
+        sudo sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"${THEMEFOLDER}${THEME}/theme.txt\"|" "$GRUBCONF"
+    else
+        echo "GRUB_THEME=\"${THEMEFOLDER}${THEME}/theme.txt\"" | sudo tee -a "$GRUBCONF" > /dev/null
+    fi
+    if command -v grub-mkconfig > /dev/null 2>&1; then
+        sudo grub-mkconfig -o /boot/grub/grub.cfg
+    fi
 fi
-sudo grub-mkconfig -o /boot/grub/grub.cfg

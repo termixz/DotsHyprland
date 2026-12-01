@@ -9,11 +9,11 @@
   --gb-bg3: #bdae93;
   --gb-bg4: #a89984;
   
-  --gb-fg0: #654735;
-  --gb-fg1: #3c3836;
-  --gb-fg2: #504945;
-  --gb-fg3: #665c54;
-  --gb-fg4: #7c6f64;
+  --gb-fg0: #000000;
+  --gb-fg1: #000000;
+  --gb-fg2: #000000;
+  --gb-fg3: #000000;
+  --gb-fg4: #000000;
   
   --gb-red: #c14720;
   --gb-green: #6c782e;
@@ -28,10 +28,10 @@
   --gb-bg-statusline2: var(--gb-bg1);
   --gb-bg-statusline3: var(--gb-bg2);
 
-  --toolbarbutton-icon-fill: #3c3836 !important;
-  --lwt-toolbarbutton-icon-fill: #3c3836 !important;
-  --panel-description-color: #3c3836 !important;
-  --toolbar-field-color: #3c3836 !important;
+  --toolbarbutton-icon-fill: #000000 !important;
+  --lwt-toolbarbutton-icon-fill: #000000 !important;
+  --panel-description-color: #000000 !important;
+  --toolbar-field-color: #000000 !important;
 }
 
 * {
@@ -56,23 +56,23 @@
 #alltabs-button,
 #new-tab-button,
 .tab-close-button {
-  fill: #3c3836 !important;
-  color: #3c3836 !important;
+  fill: #000000 !important;
+  color: #000000 !important;
 }
 
 #star-button, #reader-mode-button, #identity-icon, .sharing-icon, .tracking-protection-icon {
-  fill: #3c3836 !important;
+  fill: #000000 !important;
 }
 
 @-moz-document url("about:home"), url("about:newtab") {
   body {
     background-color: #f2e5bc !important;
-    color: #3c3836 !important;
+    color: #000000 !important;
   }
 
   .search-wrapper, .top-sites, .section {
     background-color: #f2e5bc !important;
-    color: #3c3836 !important;
+    color: #000000 !important;
   }
 
   a {
@@ -82,7 +82,7 @@
 
 #nav-bar {
   background-color: #f2e5bc !important;
-  color: #3c3836 !important;
+  color: #000000 !important;
 }
 
 #urlbar-input, 
@@ -91,12 +91,12 @@
 #urlbar-input-container,
 #urlbar {
   background-color: #ebdbb2 !important;
-  color: #3c3836 !important;
+  color: #000000 !important;
   --autocomplete-popup-highlight-background: var(--gb-bg2) !important;
 }
 
 .urlbar-input-box > input {
-  color: #3c3836 !important;
+  color: #000000 !important;
 }
 
 #urlbar:hover {
@@ -112,7 +112,7 @@
 }
 
 .urlbarView-row {
-  color: #3c3836 !important;
+  color: #000000 !important;
 }
 
 .urlbarView-row:hover {
@@ -129,7 +129,7 @@
 }
 
 .tab-label {
-  color: #3c3836 !important;
+  color: #000000 !important;
 }
 
 .tab-secondary-label {
@@ -199,7 +199,7 @@ toolbar {
 
 .searchbar-textbox {
   background-color: #ebdbb2 !important;
-  color: #3c3836 !important;
+  color: #000000 !important;
 }
 
 scrollbar {
@@ -229,7 +229,7 @@ findbar {
 
 input {
   background-color: #ebdbb2 !important;
-  color: #3c3836 !important;
+  color: #000000 !important;
 }
 
 .panel-arrowcontent {
@@ -249,4 +249,47 @@ input {
 
 #navigator-toolbox {
   border-bottom: none !important;
+}
+:root {
+  --toolbarbutton-icon-fill: #000000 !important;
+  --lwt-toolbarbutton-icon-fill: #000000 !important;
+  --panel-icon-color: #000000 !important;
+  --urlbar-icon-fill: #000000 !important;
+  --page-icon-color: #000000 !important;
+}
+
+.toolbarbutton-icon,
+.urlbar-icon,
+.urlbar-search-icon,
+#TabsToolbar .toolbarbutton-icon,
+#PersonalToolbar .toolbarbutton-icon,
+.unified-extensions-item-icon {
+  fill: #000000 !important;
+  color: #000000 !important;
+}
+:root {
+  --toolbar-color: #000000 !important;
+  --lwt-text-color: #000000 !important;
+  --panel-color: #000000 !important;
+  --urlbar-box-text-color: #000000 !important;
+  --urlbar-box-hover-text-color: #000000 !important;
+}
+
+.tab-label,
+.toolbarbutton-text,
+.bookmark-item .toolbarbutton-text,
+#urlbar-input,
+.searchbar-textbox input,
+panelview .toolbarbutton-text,
+.menubar-text,
+menuitem label,
+menu label {
+  color: #000000 !important;
+}
+.tab-close-button,
+.close-icon,
+.tab-throbber,
+.tab-icon-overlay {
+  fill: #000000 !important;
+  color: #000000 !important;
 }

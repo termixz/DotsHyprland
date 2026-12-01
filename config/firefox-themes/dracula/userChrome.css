@@ -19,11 +19,11 @@
   --gb-bg4: #7c6f64;
   
   /* Foreground colors */
-  --gb-fg0: #fbf1c7;
-  --gb-fg1: #ebdbb2;
-  --gb-fg2: #d5c4a1;
-  --gb-fg3: #bdae93;
-  --gb-fg4: #a89984;
+  --gb-fg0: #ffffff;
+  --gb-fg1: #ffffff;
+  --gb-fg2: #ffffff;
+  --gb-fg3: #ffffff;
+  --gb-fg4: #ffffff;
   
   /* Accent colors */
   --gb-red: #fb4934;
@@ -107,7 +107,7 @@
 }
 
 .tab-icon-image {
-  filter: brightness(0.8) !important;
+  filter: brightness(1) !important;
 }
 
 /* Tab bar */
@@ -388,4 +388,47 @@ a:visited {
   #urlbar {
     font-size: 12px !important;
   }
+}
+:root {
+  --toolbarbutton-icon-fill: #ffffff !important;
+  --lwt-toolbarbutton-icon-fill: #ffffff !important;
+  --panel-icon-color: #ffffff !important;
+  --urlbar-icon-fill: #ffffff !important;
+  --page-icon-color: #ffffff !important;
+}
+
+.toolbarbutton-icon,
+.urlbar-icon,
+.urlbar-search-icon,
+#TabsToolbar .toolbarbutton-icon,
+#PersonalToolbar .toolbarbutton-icon,
+.unified-extensions-item-icon {
+  fill: #ffffff !important;
+  color: #ffffff !important;
+}
+:root {
+  --toolbar-color: #ffffff !important;
+  --lwt-text-color: #ffffff !important;
+  --panel-color: #ffffff !important;
+  --urlbar-box-text-color: #ffffff !important;
+  --urlbar-box-hover-text-color: #ffffff !important;
+}
+
+.tab-label,
+.toolbarbutton-text,
+.bookmark-item .toolbarbutton-text,
+#urlbar-input,
+.searchbar-textbox input,
+panelview .toolbarbutton-text,
+.menubar-text,
+menuitem label,
+menu label {
+  color: #ffffff !important;
+}
+.tab-close-button,
+.close-icon,
+.tab-throbber,
+.tab-icon-overlay {
+  fill: #ffffff !important;
+  color: #ffffff !important;
 }

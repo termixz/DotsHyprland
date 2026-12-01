@@ -2,6 +2,18 @@
 **/Backups/
 **/Cache/
 **/CachedData/
+**/CachedExtensionVSIXs/
+**/Code Cache/
+**/GPUCache/
+**/DawnGraphiteCache/
+**/DawnWebGPUCache/
+**/blob_storage/
+**/Crashpad/
+**/IndexedDB/
+**/Local Storage/
+**/Session Storage/
+**/Shared Dictionary/
+**/WebStorage/
 *.log
 
 # python & build junk
@@ -13,7 +25,17 @@ spotifyPKG/spotify-client-*.pkg.tar.zst
 
 # junk backups
 *kitty.conf.pre-fsicer
+config/hypr/scripts/themesscript (copy 1)/
+config/hypr/scripts/__pycache__/
+themes/themes
+
+# obsidian app data (vault config lives in obsidian/)
+config/obsidian/*
+!config/obsidian/obsidian.json
 
 # huge icon packs (2GB+, install separately)
 icons/rose-pine-dawn-icons/
 icons/rose-pine-moon-icons/
+*.save
+*.save.[0-9]
+*.bak

@@ -12,7 +12,7 @@ terminals, GTK/QT apps and Waybar — plus a quickshell desktop overview panel.
 
 | Component | Description |
 |---|---|
-| 🪟 Hyprland | Main compositor with modular config (`hypr/`) — Lua animation presets, wallust integration, monitor profiles |
+| 🪟 Hyprland | Main compositor with modular config (`hypr/`) — Lua configs, animation presets, wallust integration, monitor profiles |
 | 📊 Waybar | Layouts & modules (`config`, `configs/`, `Modules/`, `ModulesCustom/`, `ModulesGroups/`, `ModulesVertical/`) switchable on the fly |
 | ✨ Quickshell | Desktop overview panel (`qs`), autostarted (`config/quickshell/`) |
 | 📋 SwayNC | Notification center with themed panels |
@@ -24,9 +24,10 @@ terminals, GTK/QT apps and Waybar — plus a quickshell desktop overview panel.
 | 🎵 Spicetify | Themed Spotify (`config/spicetify/`) |
 | 🔮 Obsidian | Vault `.obsidian` config — plugins, themes, appearance (`obsidian/`) |
 | 🎨 VS Code (Code - OSS) | `config/Code - OSS/User/` + `vscode-oss/` (argv.json + installed extensions) |
-| 🐚 zsh | oh-my-zsh (git, archlinux, syntax-highlighting, autosuggestions) + **Powerlevel10k** (`~/.p10k.zsh`) + custom aliases |
-| 🚀 fastfetch | Compact fetch (`config/fastfetch/`) |
+| 🐚 zsh | oh-my-zsh + **Powerlevel10k** (`~/.p10k.zsh`) + custom aliases |
+| 🚀 fastfetch | Compact fetch (`config/fastfetch/`) + per-theme logos (`Pictures/fastfetch/`) |
 | 📷 Others | cava, swappy, btop, gtk-3/4, qt5ct/qt6ct, Thunar, wlogout, xarchiver, yay |
+| 📦 install.sh | One-shot deploy with dependency check and automatic backups |
 
 ---
 
@@ -34,25 +35,53 @@ terminals, GTK/QT apps and Waybar — plus a quickshell desktop overview panel.
 
 ```text
 Dots/
+├── install.sh        # deploy config/icons/themes/pictures + optional SDDM/GRUB
 ├── config/           # configs copied into ~/.config/
-├── firefox/          # Firefox themes & extensions (chrome, user.js)
-├── grub/             # GRUB themes (Catppuccin, Dracula, Gruvbox, Nord, RosePine, TokyoNight, starfield...)
+├── firefox/          # Firefox profile bits (chrome, user.js, extensions)
+├── grub/             # GRUB themes (Catppuccin, Dracula, Gruvbox, Nord, RosePine, TokyoNight, tartarus...)
 ├── icons/            # cursor & icon themes (Dracula, Papirus, Catppuccin cursors...)
-├── obsidian/         # Obsidian app.json, plugins, themes
+├── obsidian/         # vault .obsidian config (plugins, themes, appearance)
 ├── Pictures/         # wallpapers + fastfetch assets
 ├── sddm/             # SDDM theme (simple_sddm_2) + sddm.conf
 ├── spicetify/        # legacy top-level Spicetify copy — see config/spicetify
-├── spotifyPKG/       # packaging helper
-├── themes/           # GTK 2/3/4, Cinnamon, GNOME Shell themes
+├── themes/           # GTK themes
 ├── vscode-oss/       # VS Code: argv.json + installed extensions
-└── zsh/              # oh-my-zsh custom dirs
+└── zsh/              # .zshrc, .p10k.zsh, oh-my-zsh tree (custom/ is deployed)
 ```
 
-> Most things live in `config/` and get deployed with one `cp -r`.
+> Most things live in `config/` and are deployed with `./install.sh` (or one `cp -r`).
 
 ---
 
-## 🚀 Manual Installation
+## ✅ Before You Start
+
+These paths are assumed by the theme scripts (they are also present in the repo):
+
+| Path | Used for |
+|---|---|
+| `~/Pictures/wallpapers/Dynamic-Wallpapers/<Theme>/` | random wallpaper per theme |
+| `~/Pictures/wallpapers/current/` | current wallpaper (SDDM / hyprlock / fastfetch) |
+| `~/Pictures/fastfetch/<theme>/` | fastfetch logo picked per theme |
+| `~/.config/rofi/wallust/<Theme>.rasi` | rofi colors per theme |
+| `~/.config/waybar/style/<Theme>.css` | waybar style per theme |
+| `~/.config/swaync/Themes/<Theme>.css` | swaync style per theme |
+| `~/.config/hypr/hyprlockthemes/<Theme>.conf` | hyprlock theme per theme |
+
+All of these ship in this repo. Missing directories are skipped safely by the scripts.
+
+Optional integrations:
+
+- **Steam skin** — `~/.config/millennium/colors/<theme>.css`. If the directory is absent the
+  step is skipped, nothing breaks.
+- **opencode desktop** — `~/.config/opencode/bin/opencode-desktop-theme.py`. Skipped when missing.
+
+> The rose-pine icon packs (`rose-pine-dawn-icons`, `rose-pine-moon-icons`, ~2 GB) are
+> **not tracked** (see `.gitignore`). Either add them yourself to `~/.icons/` or switch the
+> `icon-theme` lines in `RosePine.sh` / `RosePineDawn.sh` to an installed pack.
+
+---
+
+## 🚀 Installation
 
 ### 1. AUR helper (yay)
 ```bash
@@ -61,8 +90,7 @@ git clone https://aur.archlinux.org/yay-bin.git
 cd yay-bin && makepkg -si
 ```
 
-### 2. Core Dependencies
-Verified against `pacman -Si` (official repos) / AUR:
+### 2. Dependencies
 ```bash
 # Hyprland stack
 sudo pacman -S --needed hyprland waybar quickshell swaync rofi hyprlock hypridle \
@@ -73,50 +101,73 @@ yay -S --needed wallust awww grimblast-git lavat
 sudo pacman -S --needed woff2-font-awesome noto-fonts-emoji papirus-icon-theme ttf-firacode-nerd
 
 # Utilities & CLI
-sudo pacman -S --needed fastfetch cava zsh neovim tty-clock thunar xarchiver btop
+sudo pacman -S --needed fastfetch cava zsh neovim tty-clock thunar xarchiver btop \
+  python rsync wl-clipboard cliphist
 yay -S --needed pipes.sh
 
-# zsh ecosystem (CachyOS: official `cachyos` repo has all of these)
+# zsh ecosystem (CachyOS: `cachyos` repo already has all of these)
 sudo pacman -S --needed oh-my-zsh-git zsh-autosuggestions zsh-syntax-highlighting
 yay -S --needed zsh-theme-powerlevel10k-git
 
 # Spotify + Steam skinning (used by theme scripts)
 yay -S --needed spicetify-cli millennium
 ```
-> `awww` is an swww fork (wallpaper daemon); on plain Arch it lives in the AUR.
-> On this rice the wallpapers are applied by the theme scripts via `awww img`.
+> - `quickshell` lives in `extra` on current Arch/CachyOS; if your mirror is older use `yay -S quickshell-git`.
+> - `awww` is an swww fork (wallpaper daemon) and lives in the AUR.
+> - On plain Arch `oh-my-zsh-git` / `zsh-theme-powerlevel10k-git` may only be in the AUR;
+>   the official package `zsh-theme-powerlevel10k` works too.
+> - `pipes.sh`, `lavat`, `grimblast-git`, `wallust`, `spicetify-cli`, `millennium` are AUR.
 
-### 3. Deploy configs
+### 3. Quick deploy (recommended)
+```bash
+cd Dots
+./install.sh
+```
+What it does:
+
+- checks every command the rice expects and prints missing packages;
+- copies every overwritten file/dir into `~/.dotfiles-backup/<timestamp>/` (dirs are merged, never wiped);
+- deploys `config/*` → `~/.config/` (VS Code: `User/` only), `icons/*` → `~/.icons/`,
+  `themes/*` → `~/.themes/`, `Pictures/*` → `~/Pictures/`;
+- installs `.zshrc`, `.p10k.zsh` and `oh-my-zsh/custom`;
+- deploys VS Code `argv.json` + extensions, Firefox profile bits, the Obsidian vault
+  config (path from `~/.config/hypr/pathtonotes.conf`), Spicetify;
+- makes every `hypr/scripts/*.sh` executable;
+- with sudo: refreshes the SDDM theme + `/etc/sddm.conf`, copies GRUB themes and runs
+  `grub-mkconfig`.
+
+Flags: `-y` (no questions), `-n`/`--no-system` (skip sudo steps).
+
+### 4. Manual deploy (without install.sh)
 ```bash
 # .config dirs (maps each folder in config/ into ~/.config/)
 cp -r config/* ~/.config/
 
-# Wallpapers
-mkdir -p ~/Pictures/wallpapers
-cp -r Pictures/wallpapers/* ~/Pictures/wallpapers/
-```
+# Wallpapers + fastfetch assets
+mkdir -p ~/Pictures
+cp -r Pictures/* ~/Pictures/
 
-### 4. zsh
-```bash
-cp zsh/.zshrc ~/ && cp zsh/.p10k.zsh ~/
-```
-
-> `swww` is aliased to `awww` (a fork with image-name support) in `zsh/.zshrc`, so only `awww` needs installing.
-
-### 5. Deploy the rest
-```bash
-# Icon & cursor themes (~/.icons) and GTK themes (~/.themes)
+# Icons & GTK themes
 mkdir -p ~/.icons ~/.themes
 cp -r icons/* ~/.icons/
 cp -r themes/* ~/.themes/
 
+# zsh
+cp zsh/.zshrc zsh/.p10k.zsh ~/
+cp -r zsh/oh-my-zsh/custom/* ~/.oh-my-zsh/custom/
+
+# make the theme scripts executable
+chmod +x ~/.config/hypr/scripts/*.sh ~/.config/hypr/scripts/themesscript/*.sh
+```
+> `swww` is aliased to `awww` (a fork with image-name support) in `zsh/.zshrc`, so only
+> `awww` needs installing.
+
+### 5. VS Code, Firefox, Obsidian
+```bash
 # VS Code: installed extensions + argv.json
-mkdir -p ~/.vscode-oss
+mkdir -p ~/.vscode-oss/extensions
 cp vscode-oss/argv.json ~/.vscode-oss/
 cp -r vscode-oss/extensions/* ~/.vscode-oss/extensions/
-
-# Obsidian: apply to the vault from hypr/pathtonotes.conf
-cp -r obsidian/* /run/media/termixz/Disk1/notes/.obsidian/
 
 # Firefox: whole-profile overlays into the default profile
 rsync -a firefox/chrome/ ~/.mozilla/firefox/*.default-release/chrome/
@@ -124,46 +175,87 @@ cp -f firefox/user.js ~/.mozilla/firefox/*.default-release/
 cp -f firefox/*.json ~/.mozilla/firefox/*.default-release/
 rsync -a firefox/extensions/ ~/.mozilla/firefox/*.default-release/extensions/
 
-# zsh oh-my-zsh custom files
-cp -r zsh/oh-my-zsh/custom/* ~/.oh-my-zsh/custom/ 2>/dev/null || true
-
-# Spotify / Steam
-spicetify config color_scheme dracula && spicetify backup apply   # then re-run the matching theme script
-cp spicetify/* ~/.config/spicetify/ && cp config/spicetify/* ~/.config/spicetify/
+# Obsidian: apply to the vault from hypr/pathtonotes.conf
+cp -r obsidian/* "$(cat ~/.config/hypr/pathtonotes.conf).obsidian/"
 ```
-> As usual: after copying, run the matching theme script (Super + T) once — it walks
-> through every app and rewrites live config paths (wallpaper, rofi, waybar, VS Code…).
 
----
-
-## 🔧 Component Setup
-
-### 🎵 Spotify (Spicetify)
+### 6. Spotify (Spicetify)
 ```bash
 sudo chmod a+wr /opt/spotify
 sudo chmod a+wr /opt/spotify/Apps -R
 spicetify backup apply
+cp spicetify/* ~/.config/spicetify/
+cp config/spicetify/* ~/.config/spicetify/
 ```
 
-### 🖥️ SDDM & GRUB
+### 7. SDDM & GRUB
 ```bash
 # SDDM
 sudo cp -r sddm/simple_sddm_2 /usr/share/sddm/themes/
 sudo cp sddm/sddm.conf /etc/sddm.conf
 
-# GRUB (pick any theme dir)
-sudo cp -r grub/<theme-name> /usr/share/grub/themes/
+# GRUB (pick any theme dir; theme scripts expect them in /usr/share/grub/themes/)
+sudo cp -r grub/* /usr/share/grub/themes/
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-### 📝 Sudoers (for theme scripts)
+### 8. Sudoers (required for theme scripts)
+The theme scripts change SDDM metadata, the cursor fallback and GRUB without prompts:
+
 ```text
-# visudo — add at the end:
-YourUser ALL=(ALL) NOPASSWD: /usr/bin/sed *, /etc/default/grub
-YourUser ALL=(ALL) NOPASSWD: /usr/bin/sed *, /usr/share/sddm/themes/simple_sddm_2/metadata.desktop
-YourUser ALL=(ALL) NOPASSWD: /usr/bin/grub-mkconfig *
-YourUser ALL=(ALL) NOPASSWD: /bin/cp
+# visudo — add at the end (replace YourUser)
+YourUser ALL=(ALL) NOPASSWD: /usr/bin/sed *, /usr/bin/tee *, /usr/bin/cp, /usr/bin/grub-mkconfig *, /usr/bin/modprobe *
 ```
+
+> Without this every `Super + T` theme switch will stall on a password prompt (or silently
+> skip the SDDM/GRUB part).
+
+---
+
+## 🎨 Theme Switching
+
+`Super + T` → `rofi-theme-launcher.sh` (lists everything in `hypr/scripts/themesscript/`)
+→ the selected per-theme script. Each script applies the theme everywhere at once:
+
+| Layer | How it's applied |
+|---|---|
+| Cursors | `gsettings` + `hyprctl setcursor` (+ patch `hypr/lua/Startup_Apps.lua`) |
+| GTK theme & icons | `gsettings` (dconf is the source of truth) |
+| Light themes | additionally enable `~/.config/gtk-3.0/gtk.css` from `gtk-3.0/Themes/` |
+| Hyprland borders | `hypr/lua/Decorations.lua` + `hyprctl reload` |
+| Wallpaper | random pick from `Pictures/wallpapers/Dynamic-Wallpapers/<Theme>/` → `awww img` |
+| Hyprlock | `hypr/hyprlockthemes/<Theme>.conf` → `hyprlock.conf` |
+| SDDM | `sed` config in `metadata.desktop` + copy wallpaper to `Backgrounds/default` |
+| GRUB | `sed` `GRUB_THEME=` in `/etc/default/grub` + `grub-mkconfig` |
+| Terminal stack | `kitten themes` for kitty, color aliases for `cava`/`pipes.sh`/`tty-clock`/`lavat` written into `~/.zshrc` |
+| Apps | nvim, Obsidian, VS Code, Firefox `userChrome`, spicetify, Steam (millennium), cavalier, fastfetch wallpaper, opencode theme |
+
+Mapping for the less obvious ones:
+
+| Script | SDDM theme | GRUB theme |
+|---|---|---|
+| `Catppuccin.sh` | `Catppuccin.conf` | `catppuccin-macchiato-grub-theme` |
+| `CatppuccinLight.sh` | `CatppuccinLight.conf` | `CatppuccinLight` |
+| `Dracula.sh` | `Dracula.conf` | `dracula` |
+| `GruvBox.sh` | `GruvBoxMaterial.conf` | `tartarus` |
+| `GruvBoxLight.sh` | `GruvBoxMaterialLight.conf` | `tartaruslight` |
+| `Kanagawa.sh` | `Kanagawa.conf` | `tokyo-night` |
+| `Nord.sh` | `Nord.conf` | `Nord` |
+| `RosePine.sh` | `RosePineMoon.conf` | `RosePineMoon` |
+| `RosePineDawn.sh` | `RosePineDawn.conf` | `RosePineDawn` |
+| `TokyoNight.sh` | `TokyoNightMoon.conf` | `tokyo-night` |
+
+Wallpapers have their own picker: `Super + W` → `theme-wallpaper-picker.sh` (rofi gallery).
+`hypr/UserScripts/Wallpaper*.sh` (AutoChange / Random / Select / Effects) are used by the
+lockscreen & fastfetch pipelines. `WallpaperHotplug.sh` restores the wallpaper when a
+monitor is plugged in (`RestoreWallpaper.sh`).
+
+Adding a theme: drop `<Name>.sh` into `config/hypr/scripts/themesscript/`, add
+`<Name>.css` to `waybar/style` + `swaync/Themes`, `<Name>.rasi` to `rofi/wallust`,
+`<Name>.conf` to `hypr/hyprlockthemes`, wallpapers to `Pictures/wallpapers/Dynamic-Wallpapers/<Name>/`
+and an icon (`<name>.png`) to `config/hypr/icons/`. The launcher picks it up automatically.
+
+> wallust still produces the color files the rofi themes are picked from (`config/rofi/wallust/`).
 
 ---
 
@@ -173,9 +265,11 @@ YourUser ALL=(ALL) NOPASSWD: /bin/cp
 |---|---|
 | `Super + Q` | Close window |
 | `Super + Return` | Terminal (kitty) |
+| `Super + E` | File manager |
 | `Super + D` | App launcher (rofi drun) |
-| `Super + W` / `Super + Shift + W` | Theme & wallpaper picker / wallpaper effects |
-| `Super + T` | rofi theme switcher |
+| `Super + T` | Theme switcher (rofi) |
+| `Super + W` | Wallpaper picker |
+| `Super + Shift + W` | Wallpaper effects |
 | `Ctrl + Alt + L` | Lock screen (hyprlock) |
 | `Ctrl + Alt + P` | Power menu (wlogout) |
 | `Super + Shift + N` | SwayNC notification panel |
@@ -183,39 +277,40 @@ YourUser ALL=(ALL) NOPASSWD: /bin/cp
 | `Super + S` | Rofi web search |
 | `Super + Alt + V` | Clipboard manager |
 | `Super + Alt + W` | Waybar layout switcher |
+| `Super + Alt + O` | Toggle blur |
+| `Super + Alt + D` | Toggle DNS |
+| `Super + Shift + A` | Animations menu |
+| `Super + Shift + O` | Change oh-my-zsh theme |
 | `Super + Shift + F` | Fullscreen |
 | `Super + Space` | Toggle floating |
 | `Super + Shift + Return` | Drop-down terminal |
-| `Super + Print / Shift + Print` | Screenshot / area screenshot |
+| `Super + Print` / `Super + Shift + Print` | Screenshot / area screenshot |
+| `Super + Shift + S` | Screenshot → swappy |
 | `Super + Alt + L` | Toggle Master / Dwindle layout |
 | `Super + Shift + G` | Game mode (toggle animations) |
+| `Super + V` | VPN toggle |
+| `Super + Ctrl + Alt + B` | Hide / show waybar |
 
 Full list: `hypr/configs/Keybinds.conf` + `hypr/UserConfigs/UserKeybinds.conf`.
 
 ---
 
-## 🎨 Theme Switching
+## 🩺 Troubleshooting
 
-The main driver is `Super + T` → `rofi-theme-launcher.sh` → one script per theme in
-`hypr/scripts/themesscript/` (Dracula, Catppuccin, GruvBox, Nord, RosePine, RosePineDawn,
-TokyoNight…). Each script applies its theme everywhere at once:
-
-| Layer | How it's applied |
+| Symptom | Fix |
 |---|---|
-| Cursors | `gsettings` + `hyprctl setcursor` (+ patch `hypr/lua/Startup_Apps.lua`) |
-| GTK theme & icons | `gsettings` (dconf is the source of truth; `gtk/*/settings.ini` is fallback) |
-| Wallpaper | random pick from `Pictures/wallpapers/Dynamic-Wallpapers/<Theme>/` → `awww img` |
-| Hyprlock | `hypr/hyprlockthemes/<Theme>.conf` → `hyprlock.conf` |
-| SDDM | `sed` config in `metadata.desktop` + copy wallpaper to `Backgrounds/` |
-| GRUB | `sed` `GRUB_THEME=` in `/etc/default/grub` + `grub-mkconfig` |
-| Terminal stack | `kitten themes` for kitty, color aliases for `cava`/`pipes.sh`/`tty-clock`/`lavat` written into `~/.zshrc` |
-| Apps | nvim, Obsidian, VS Code, Firefox `userChrome`, spicetify, Steam (millennium), cavalier, fastfetch wallpaper, opencode theme |
+| `Super + T` does nothing | `rofi` missing, or scripts not executable: `chmod +x ~/.config/hypr/scripts/*.sh ~/.config/hypr/scripts/themesscript/*.sh` |
+| Theme applies but wallpaper doesn't change | `awww` not installed or daemon not running: `awww-daemon &` |
+| Theme switch hangs | sudoers entry missing (see step 8) |
+| SDDM shows a black/broken screen | the theme from `metadata.desktop` is missing in `/usr/share/sddm/themes/simple_sddm_2/Themes/` — copy `sddm/simple_sddm_2` again |
+| GRUB theme doesn't change | GRUB theme dir missing in `/usr/share/grub/themes/` (scripts skip when absent) |
+| Gtk theme not applied | `gsettings set org.gnome.desktop.interface gtk-theme "<name>"`, check `~/.themes` |
+| Kitty theme not applied | `kitten` must be on PATH (ships with `kitty`) |
+| opencode/Steam steps print nothing | optional integrations absent — expected |
 
-Wallpapers also have their own pickers: `Super + W` → `theme-wallpaper-picker.sh` (rofi
-selection), and `hypr/UserScripts/Wallpaper*.sh` helpers (AutoChange / Random / Select /
-Effects) used by lockscreen & fastfetch pipelines.
+---
 
-> The repository mirrors the whole `hypr/scripts/` and `hypr/UserScripts/` set even if
-> some helpers (e.g. `DarkLight.sh`, parts of `initial-boot.sh`) are not actively called
-> at the moment — they are kept for completeness. wallust still produces the color files
-> the rofi themes are picked from (`config/rofi/wallust/`).
+## 📜 Credits
+
+Based on [JaKooLit's Hyprland-Dots](https://github.com/JaKooLit/Hyprland-Dots);
+theme palettes from Catppuccin, Dracula, Gruvbox, Rose Pine, Tokyo Night, Nord and Kanagawa.
